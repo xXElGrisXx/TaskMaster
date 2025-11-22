@@ -3,84 +3,131 @@ package com.mikiuwu.taskmaster;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.Spinner;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.mikiuwu.taskmaster.adapters.TaskAdapter;
 import com.mikiuwu.taskmaster.models.Task;
+import com.mikiuwu.taskmaster.repositories.TaskRepository;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class DashboardActivity extends AppCompatActivity {
+public class DashboardActivity extends AppCompatActivity implements TaskAdapter.OnTaskActionListener {
 
-    public static List<Task> taskList = new ArrayList<>();
+    private static final int TASK_FORM_REQUEST_CODE = 1001;
+
+    private TaskRepository repository;
     private TaskAdapter adapter;
+    private List<Task> taskList;
     private RecyclerView recyclerView;
+    private Button addTaskButton;
     private Spinner filterSpinner;
+
+    private String filtroActual = "Todas";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dashboard);
 
+        // Inicializar vistas
         recyclerView = findViewById(R.id.taskRecyclerView);
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
-
+        addTaskButton = findViewById(R.id.addTaskButton);
         filterSpinner = findViewById(R.id.filterSpinner);
+
+        // Inicializar repositorio y datos
+        repository = new TaskRepository(this);
+        taskList = new ArrayList<>();
+
+        // Configurar RecyclerView
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new TaskAdapter(taskList, this);
+        recyclerView.setAdapter(adapter);
+
+        // Configurar opciones del Spinner
+        String[] opciones = {"Todas", "Completadas", "Pendientes"};
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(
                 this,
                 android.R.layout.simple_spinner_item,
-                new String[]{"Todas", "Pendientes", "Completadas"}
+                opciones
         );
         spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         filterSpinner.setAdapter(spinnerAdapter);
 
-        filterSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+        // Listener del Spinner
+        filterSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
-            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
-                applyFilter(position);
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                filtroActual = parent.getItemAtPosition(position).toString();
+                filtrarTareas(filtroActual);
             }
 
             @Override
-            public void onNothingSelected(android.widget.AdapterView<?> parent) {
-                applyFilter(0);
+            public void onNothingSelected(AdapterView<?> parent) {
+                // No hacer nada
             }
         });
 
-        Button addButton = findViewById(R.id.addTaskButton);
-        addButton.setOnClickListener(v -> {
-            Intent intent = new Intent(this, TaskFormActivity.class);
-            startActivity(intent);
+        // Acción del botón para agregar tarea
+        addTaskButton.setOnClickListener(v -> {
+            Intent intent = new Intent(DashboardActivity.this, TaskFormActivity.class);
+            startActivityForResult(intent, TASK_FORM_REQUEST_CODE);
         });
 
-        adapter = new TaskAdapter(taskList, this);
-        recyclerView.setAdapter(adapter);
+        // Cargar tareas iniciales
+        filtrarTareas(filtroActual);
+    }
+
+    private void filtrarTareas(String filtro) {
+        List<Task> todas = repository.getAllTasks();
+        taskList.clear();
+
+        switch (filtro) {
+            case "Completadas":
+                for (Task t : todas) {
+                    if (t.isCompleted()) taskList.add(t);
+                }
+                break;
+            case "Pendientes":
+                for (Task t : todas) {
+                    if (!t.isCompleted()) taskList.add(t);
+                }
+                break;
+            default: // "Todas"
+                taskList.addAll(todas);
+                break;
+        }
+
+        adapter.notifyDataSetChanged();
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        applyFilter(filterSpinner.getSelectedItemPosition());
+    public void onTaskToggleCompleted(Task task) {
+        repository.updateTask(task);
+        filtrarTareas(filtroActual); // Actualizar vista según filtro activo
     }
 
-    private void applyFilter(int filterType) {
-        List<Task> filtered = new ArrayList<>();
-        for (Task task : taskList) {
-            if (filterType == 0) {
-                filtered.add(task); // Todas
-            } else if (filterType == 1 && !task.isCompleted()) {
-                filtered.add(task); // Pendientes
-            } else if (filterType == 2 && task.isCompleted()) {
-                filtered.add(task); // Completadas
-            }
+    @Override
+    public void onTaskDelete(Task task) {
+        repository.deleteTask(task.getId());
+        taskList.remove(task);
+        adapter.notifyDataSetChanged();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == TASK_FORM_REQUEST_CODE && resultCode == RESULT_OK) {
+            filtrarTareas(filtroActual); // Recargar tareas según filtro activo
         }
-        adapter = new TaskAdapter(filtered, this);
-        recyclerView.setAdapter(adapter);
     }
 }

@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">TaskMaster</string>
+    <string name="login_error">Credenciales incorrectas</string>
+    <string name="empty_fields">Por favor, completa todos los campos</string>
 </resources>

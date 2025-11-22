@@ -21,7 +21,9 @@
         android:hint="Usuario"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp" />
+        android:layout_marginBottom="16dp"
+        android:inputType="textPersonName"
+        android:autofillHints="username" />
 
     <EditText
         android:id="@+id/password"
@@ -29,11 +31,19 @@
         android:inputType="textPassword"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="24dp" />
+        android:layout_marginBottom="24dp"
+        android:autofillHints="password" />
 
     <Button
         android:id="@+id/loginButton"
         android:text="Iniciar sesión"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp" />
+
+    <Button
+        android:id="@+id/registerButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Registrarse" />
 </LinearLayout>

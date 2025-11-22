@@ -13,25 +13,17 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.TaskMaster">
 
-        <!-- Pantalla principal con login -->
-        <activity
-            android:name=".MainActivity"
-            android:exported="true">
+        <activity android:name=".RegisterActivity" android:exported="true" />
+
+        <activity android:name=".DashboardActivity" android:exported="true" />
+        <activity android:name=".TaskFormActivity" android:exported="true" />
+
+        <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- Dashboard con lista de tareas -->
-        <activity
-            android:name=".DashboardActivity"
-            android:exported="true" />
-
-        <!-- Formulario para crear/modificar tareas -->
-        <activity
-            android:name=".TaskFormActivity"
-            android:exported="true" />
 
     </application>
 

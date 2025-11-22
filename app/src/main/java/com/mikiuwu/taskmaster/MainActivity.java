@@ -12,11 +12,12 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.mikiuwu.taskmaster.DashboardActivity;
+import com.mikiuwu.taskmaster.repositories.UserRepository;
 
 public class MainActivity extends AppCompatActivity {
 
     private EditText usernameInput, passwordInput;
+    private UserRepository repository;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,17 +34,29 @@ public class MainActivity extends AppCompatActivity {
         usernameInput = findViewById(R.id.username);
         passwordInput = findViewById(R.id.password);
         Button loginButton = findViewById(R.id.loginButton);
+        Button registerButton = findViewById(R.id.registerButton); // Asegúrate de tener este botón en tu layout
+
+        repository = new UserRepository(this);
 
         loginButton.setOnClickListener(v -> {
             String username = usernameInput.getText().toString().trim();
             String password = passwordInput.getText().toString().trim();
 
-            if (username.equals("admin") && password.equals("1234")) {
-                Intent intent = new Intent(MainActivity.this, DashboardActivity.class);
-                startActivity(intent);
-            } else {
-                Toast.makeText(MainActivity.this, "Credenciales incorrectas", Toast.LENGTH_SHORT).show();
+            if (username.isEmpty() || password.isEmpty()) {
+                Toast.makeText(MainActivity.this, getString(R.string.empty_fields), Toast.LENGTH_SHORT).show();
+                return;
             }
+
+            if (repository.validateCredentials(username, password)) {
+                startActivity(new Intent(this, DashboardActivity.class));
+                finish();
+            } else {
+                Toast.makeText(this, "Credenciales incorrectas", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        registerButton.setOnClickListener(v -> {
+            startActivity(new Intent(this, RegisterActivity.class));
         });
     }
 }
